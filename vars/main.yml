@@ -20,7 +20,8 @@ _pgadmin_platforms:
     config_file: /etc/apache2/conf-available/pgadmin4.conf
     control: /usr/sbin/apache2ctl
   Suse:
-    packages: [apache2, acl]
+    # ansible.builtin.pip needs the packaging library in the Python that Ansible uses on the host
+    packages: [apache2, acl, python313-packaging]
     selinux_packages: [policycoreutils-python-utils, python3-selinux, python3-semanage]
     user: wwwrun
     group: www
