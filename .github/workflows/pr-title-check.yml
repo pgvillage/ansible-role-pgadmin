@@ -1,0 +1,34 @@
+name: "Lint PR"
+
+on:
+  # pull_request, not pull_request_target: the check only reads the title, and pull_request_target runs end in
+  # startup_failure since 2026-12-07
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  # The title was already checked on the pull request; in the merge queue the check must just pass
+  merge_group:
+
+# No checkout actions, scripts, or builds in this workflow: it only needs to read the pull request title.
+permissions: {}
+
+# PR updates can happen in quick succession leading to this
+# workflow being trigger a number of times. This limits it
+# to one run per PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    permissions:
+      contents: read
+      pull-requests: read
+    name: Validate PR Title
+    runs-on: ubuntu-latest
+    steps:
+      # A step-level condition, so the job reports a normal success in the merge queue
+      - uses: thehanimo/pr-title-checker@b69bc3a841cf4e3cfef2d822625d8c90a588e9da # v2.0.0
+        if: github.event_name != 'merge_group'
+        with:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          configuration_path: ".github/pr-title-checker-config.json"

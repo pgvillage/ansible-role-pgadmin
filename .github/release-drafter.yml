@@ -1,0 +1,99 @@
+---
+name-template: "v$RESOLVED_VERSION 🌈"
+tag-template: "v$RESOLVED_VERSION"
+replacers:
+  - search: "/CVE-(\\d{4})-(\\d+)/g"
+    replace: "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-$1-$2"
+categories:
+  # Left out of the release notes and the version bump
+  - type: "pre-exclude"
+    when:
+      labels:
+        - "skip-changelog"
+  - title: "💥 BREAKING CHANGES"
+    when:
+      labels:
+        - "breaking"
+  - title: "🚀 Features"
+    when:
+      labels:
+        - "feature"
+        - "enhancement"
+  - title: "🐛 Bug Fixes"
+    when:
+      labels:
+        - "fix"
+        - "bugfix"
+        - "bug"
+  - title: "🧰 Maintenance"
+    when:
+      labels:
+        - "chore"
+        - "documentation"
+        - "ci"
+        - "refactor"
+        - "style"
+        - "test"
+        - "revert"
+        # Dependabot sets this next to the chore label of its title: same category, listed once
+        - "dependencies"
+  - title: "🔒 Security"
+    when:
+      labels:
+        - "security"
+  # Version bump: the highest match wins; a release without a match is a patch release
+  - type: "version-resolver"
+    semver-increment: "major"
+    when:
+      labels:
+        - "major"
+        - "breaking"
+  - type: "version-resolver"
+    semver-increment: "minor"
+    when:
+      labels:
+        - "minor"
+        - "refactor"
+        - "enhancement"
+change-template: "- $TITLE @$AUTHOR (#$NUMBER)"
+change-title-escapes: "\\<*_&" # You can add # and @ to disable mentions, and add ` to disable code blocks.
+# Labels only from the conventional prefix in the title (enforced by pr-title-checker), so a PR
+# gets one category. Matching on files gave e.g. a fix that also changes docs three labels, and
+# release-drafter lists a PR once for every category it matches.
+autolabeler:
+  - label: "breaking"
+    title:
+      - "/!:/"
+    body:
+      - "/BREAKING CHANGE/"
+  - label: "chore"
+    title:
+      - "/^chore(\\(.*\\))?!?:/i"
+  - label: "ci"
+    title:
+      - "/^(ci|build)(\\(.*\\))?!?:/i"
+  - label: "documentation"
+    title:
+      - "/^docs(\\(.*\\))?!?:/i"
+  - label: "enhancement"
+    title:
+      - "/^(feat|perf)(\\(.*\\))?!?:/i"
+  - label: "bug"
+    title:
+      - "/^(fix|hotfix|bug)(\\(.*\\))?!?:/i"
+  - label: "refactor"
+    title:
+      - "/^refactor(\\(.*\\))?!?:/i"
+  - label: "revert"
+    title:
+      - "/^revert(\\(.*\\))?!?:/i"
+  - label: "style"
+    title:
+      - "/^style(\\(.*\\))?!?:/i"
+  - label: "test"
+    title:
+      - "/^test(\\(.*\\))?!?:/i"
+template: |
+  ## Changes
+
+  $CHANGES

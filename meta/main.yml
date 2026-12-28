@@ -1,0 +1,30 @@
+---
+galaxy_info:
+  namespace: pgvillage
+  role_name: pgadmin
+  author: R. Griffioen
+  description: |
+    pgAdmin is a graphical interface to manage PostgreSQL databases.
+    This role installs pgAdmin in server mode, behind Apache.
+  company: Nibble-IT
+  license: PostgreSQL
+  min_ansible_version: "2.15"
+
+  # Also supports openSUSE Leap 16 and Ubuntu 26.04 (see docs/api.md)
+  platforms:
+    - name: EL
+      versions:
+        - "9"
+        - "10"
+    - name: Ubuntu
+      versions:
+        - noble
+
+  galaxy_tags:
+    - postgres
+    - postgresql
+    - pgadmin
+    - database
+    - pgvillage
+
+dependencies: []
