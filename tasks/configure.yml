@@ -44,6 +44,9 @@
 
 - name: Configure SELinux for pgAdmin
   ansible.builtin.include_tasks: selinux.yml
+  vars:
+    # The SELinux libraries only exist for the system Python, not in a virtual environment that runs Ansible
+    ansible_python_interpreter: "{{ pgadmin_selinux_python }}"
   when: pgadmin_selinux_mount.stat.exists
 
 - name: Initialize or upgrade the pgAdmin configuration database
