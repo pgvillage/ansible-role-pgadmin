@@ -1,0 +1,12 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  roles:
+    - role: pgvillage.pgadmin
+      vars:
+        pgadmin_server_name: pgadmin.pgv.internal
+        pgadmin_admin_email: admin@pgv.internal
+        pgadmin_admin_password: Molecule-test-only
+        pgadmin_tls_certificate_file: /etc/pki/pgadmin/server.crt
+        pgadmin_tls_key_file: /etc/pki/pgadmin/server.key
