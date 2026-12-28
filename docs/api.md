@@ -78,6 +78,7 @@ is a pgAdmin web login, separate from PostgreSQL users and Linux accounts.
 | `pgadmin_secure_cookies` | `true`; keep enabled when TLS terminates at an external proxy |
 | `pgadmin_data_dir`, `pgadmin_log_dir` | `/var/lib/pgadmin`, `/var/log/pgadmin` |
 | `pgadmin_config` | Additional uppercase pgAdmin settings, represented as native YAML values |
+| `pgadmin_selinux_python` | `/usr/bin/python3`; used for the SELinux tasks only, because the SELinux libraries are not available in a virtual environment that runs Ansible |
 | `pgadmin_python_executable` | `/usr/bin/python3`; used to create the pip virtual environment |
 | `pgadmin_virtualenv` | `/opt/pgadmin/venv`; root-owned application installation |
 | `pgadmin_pip_version` | `9.18`; explicitly change to upgrade the Python application. Not `9.19`: its wheel lacks the frontend bundles (upstream #10712) |
