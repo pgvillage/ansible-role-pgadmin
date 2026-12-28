@@ -25,7 +25,7 @@ server is never used.
 - Repository installations use upstream x86_64 packages. Custom repositories can
   override `pgadmin_package_architectures` and `pgadmin_package_names`.
 - On openSUSE Leap 16, Linux must provide Python 3.10 or newer with `venv` and
-  `ensurepip`. For example, provision `python313`/`python313-pip`.
+  `ensurepip`. For example, provision `python3`, which is Python 3.13.
   Set `pgadmin_python_executable` to that
   interpreter if `/usr/bin/python3` is older. Dependencies must be available from
   the configured Python package index, including wheels for the target platform
