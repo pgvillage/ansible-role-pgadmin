@@ -1,4 +1,13 @@
 ---
+# Temporary: from git instead of Ansible Galaxy, because Galaxy is down (2026-12-28). Go back to the collection names
+# when it's stable again. community.library_inventory_filtering_v1 is a dependency of community.general.
 collections:
-  - name: ansible.posix
-  - name: community.general
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: 2.2.2
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: 13.5.2
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: 1.1.5
