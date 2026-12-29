@@ -122,14 +122,21 @@ secure cookies are enabled. For a private HTTP-only smoke test, also set
 over HTTP. Do not expose that test configuration as the customer endpoint.
 
 On SELinux-enabled hosts, including RHEL and openSUSE Leap 16, the role installs
-the platform's management dependencies, applies file contexts to its
-configuration/data/log directories, and enables `httpd_can_network_connect_db`.
-For pip installations it also labels the configured Gunicorn TCP port
-`http_port_t` and enables `httpd_can_network_relay`, so Apache can proxy to the
-loopback backend. This replaces any existing SELinux type assignment for that
-TCP port; reserve it for pgAdmin. Nonstandard PostgreSQL/router ports must also
-be labeled appropriately in the host's SELinux policy. SSH tunnels or connections
-to other kinds of endpoints may require additional policy; SELinux is not disabled.
+the platform's management dependencies and applies file contexts to its
+configuration/data/log directories. SELinux is not disabled. The rest depends on
+the installation method:
+
+- **Package:** pgAdmin runs inside Apache, confined as `httpd_t`. The role enables
+  `httpd_can_network_connect_db`. Label nonstandard PostgreSQL/router ports in the
+  host's SELinux policy. SSH tunnels or other endpoints may need additional policy.
+- **pip:** Gunicorn runs as `unconfined_service_t`, so SELinux confines only Apache.
+  File permissions and the systemd hardening in `pgadmin.service` isolate pgAdmin.
+  The role labels the Gunicorn TCP port `http_port_t` and enables
+  `httpd_can_network_relay`, so Apache can proxy to it. This replaces any existing
+  SELinux type for that port; reserve it for pgAdmin.
+
+The role does not disable `httpd_can_network_connect_db` on pip hosts where it is
+already enabled, because other applications on the host may use it.
 
 ## Initialization and maintenance
 

@@ -9,6 +9,7 @@
     name: httpd_can_network_connect_db
     state: true
     persistent: true
+  when: pgadmin_install_method == 'package'
 
 - name: Label the Gunicorn backend port for Apache proxy connections
   community.general.seport:
