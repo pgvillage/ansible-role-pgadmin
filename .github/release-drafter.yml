@@ -55,7 +55,7 @@ categories:
         - "minor"
         - "refactor"
         - "enhancement"
-change-template: "- $TITLE @$AUTHOR (#$NUMBER)"
+pr-template: "- $PR_TITLE @$PR_AUTHOR (#$PR_NUMBER)"
 change-title-escapes: "\\<*_&" # You can add # and @ to disable mentions, and add ` to disable code blocks.
 # Labels only from the conventional prefix in the title (enforced by pr-title-checker), so a PR
 # gets one category. Matching on files gave e.g. a fix that also changes docs three labels, and
