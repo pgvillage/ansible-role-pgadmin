@@ -2,6 +2,31 @@
 - name: Prepare
   hosts: all
   tasks:
+    # /etc/shadow has mode 0000 in the Rocky Linux images. On Ubuntu hosts sudo can't read it then, so become fails:
+    # https://github.com/geerlingguy/docker-rockylinux9-ansible/issues/6
+    - name: Make /etc/shadow readable for root on Rocky Linux
+      ansible.builtin.file:
+        path: /etc/shadow
+        mode: "0400"
+      when: ansible_facts.os_family == 'RedHat'
+
+    # The role expects the repository to be configured already (docs/api.md)
+    - name: Add the pgAdmin repository on Rocky Linux
+      ansible.builtin.yum_repository:
+        name: pgAdmin4
+        description: pgAdmin 4
+        baseurl: https://ftp.postgresql.org/pub/pgadmin/pgadmin4/yum/redhat/rhel-$releasever-$basearch
+        gpgkey: https://www.pgadmin.org/static/packages_pgadmin_org.pub
+        gpgcheck: true
+        repo_gpgcheck: true
+      when: ansible_facts.os_family == 'RedHat'
+
+    - name: Install openssl for the test certificate on Rocky Linux
+      ansible.builtin.package:
+        name: openssl
+        state: present
+      when: ansible_facts.os_family == 'RedHat'
+
     - name: Create the certificate directory
       ansible.builtin.file:
         path: /etc/pki/pgadmin
