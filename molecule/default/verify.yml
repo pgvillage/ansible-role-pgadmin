@@ -1,0 +1,58 @@
+---
+# The role itself already checks the login page, its JavaScript and stylesheets, and the configuration database
+# (tasks/validate.yml). These checks cover what it doesn't.
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Collect the services
+      ansible.builtin.service_facts:
+
+    - name: Check that Apache and Gunicorn run and start at boot
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services[item].state == 'running'
+          - ansible_facts.services[item].status == 'enabled'
+      loop:
+        - apache2.service
+        - pgadmin.service
+
+    - name: Request the login page and validate the certificate
+      ansible.builtin.uri:
+        url: https://127.0.0.1/pgadmin4/login
+        headers:
+          Host: pgadmin.pgv.internal
+        ca_path: /etc/pki/pgadmin/server.crt
+        validate_certs: true
+        return_content: true
+      register: login_page
+      failed_when: login_page.status != 200 or 'pgadmin' not in login_page.content | lower
+
+    - name: List the listeners on the Gunicorn port
+      ansible.builtin.command:
+        argv: [ss, -Hltn, "sport = :5050"]
+      register: gunicorn_listeners
+      changed_when: false
+
+    - name: Check that Gunicorn only listens on the loopback address
+      ansible.builtin.assert:
+        that:
+          - gunicorn_listeners.stdout_lines | length == 1
+          - "'127.0.0.1:5050' in gunicorn_listeners.stdout"
+
+    - name: Read the permissions of the files with secrets
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /var/lib/pgadmin/pgadmin4.db
+        - /etc/pgadmin/config_system.py
+      register: secret_files
+
+    - name: Check that other users can't read the files with secrets
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.mode == ('0600' if item.item is search('pgadmin4.db') else '0640')
+      loop: "{{ secret_files.results }}"
+      loop_control:
+        label: "{{ item.item }}"

@@ -180,9 +180,17 @@ python3 -m unittest discover -s tests -v
 ansible-lint --offline .
 ```
 
-These do not install packages or start services. No Molecule scenarios are
-included. Full OS installation, SELinux enforcement and reboot testing still
-require representative target VMs.
+These do not install packages or start services. Molecule deploys the role with
+TLS on openSUSE Leap 16.0 in a systemd container (Podman), and checks idempotency,
+the services and the login page:
+
+```console
+pip install ansible-core molecule "molecule-plugins[podman]"
+molecule test
+```
+
+CI runs all of these on every pull request. Containers do not cover SELinux
+enforcement and reboots: test those on representative target VMs.
 
 ## Upstream references
 

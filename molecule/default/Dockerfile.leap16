@@ -1,0 +1,8 @@
+# openSUSE Leap 16.0 with systemd and python, so it can run as a systemd container managed by Ansible.
+# python3 (3.13, with venv and ensurepip) is a prerequisite of the role (docs/api.md); openssl makes the test
+# certificate and iproute2 (ss) is used in verify.yml.
+FROM docker.io/opensuse/leap:16.0
+RUN zypper --non-interactive install --no-recommends \
+        systemd shadow sudo python3 openssl iproute2 \
+    && zypper clean --all
+CMD ["/usr/lib/systemd/systemd"]

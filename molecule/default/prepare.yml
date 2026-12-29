@@ -1,0 +1,35 @@
+---
+- name: Prepare
+  hosts: all
+  tasks:
+    - name: Create the certificate directory
+      ansible.builtin.file:
+        path: /etc/pki/pgadmin
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    # 127.0.0.1 is in the certificate, so verify.yml can validate it without DNS
+    - name: Create a self-signed test certificate
+      ansible.builtin.command:
+        argv:
+          - openssl
+          - req
+          - -x509
+          - -newkey
+          - rsa:2048
+          - -noenc
+          - -days
+          - "2"
+          - -subj
+          - /CN=pgadmin.pgv.internal
+          - -addext
+          - subjectAltName=DNS:pgadmin.pgv.internal,IP:127.0.0.1
+          - -addext
+          - keyUsage=critical,digitalSignature,keyCertSign
+          - -keyout
+          - /etc/pki/pgadmin/server.key
+          - -out
+          - /etc/pki/pgadmin/server.crt
+        creates: /etc/pki/pgadmin/server.crt
