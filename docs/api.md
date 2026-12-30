@@ -127,7 +127,9 @@ configuration/data/log directories. SELinux is not disabled. The rest depends on
 the installation method:
 
 - **Package:** pgAdmin runs inside Apache, confined as `httpd_t`. The role enables
-  `httpd_can_network_connect_db`. Label nonstandard PostgreSQL/router ports in the
+  `httpd_can_network_connect_db`, and `httpd_tmp_exec` because pgAdmin does not start
+  without it. Both apply to every application in Apache on the host, so prefer a host
+  without other web applications. Label nonstandard PostgreSQL/router ports in the
   host's SELinux policy. SSH tunnels or other endpoints may need additional policy.
 - **pip:** Gunicorn runs as `unconfined_service_t`, so SELinux confines only Apache.
   File permissions and the systemd hardening in `pgadmin.service` isolate pgAdmin.

@@ -50,3 +50,11 @@
       - "{{ pgadmin_config_dir }}"
   register: pgadmin_restorecon
   changed_when: pgadmin_restorecon.stdout | length > 0
+
+# pgAdmin creates C callbacks at startup (libpq OAuth hook); libffi puts their code in temporary files and executes it
+- name: Allow Apache to execute temporary files
+  ansible.posix.seboolean:
+    name: httpd_tmp_exec
+    state: true
+    persistent: true
+  when: pgadmin_install_method == 'package'
