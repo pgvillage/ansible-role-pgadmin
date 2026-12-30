@@ -78,7 +78,7 @@ is a pgAdmin web login, separate from PostgreSQL users and Linux accounts.
 | `pgadmin_secure_cookies` | `true`; keep enabled when TLS terminates at an external proxy |
 | `pgadmin_data_dir`, `pgadmin_log_dir` | `/var/lib/pgadmin`, `/var/log/pgadmin` |
 | `pgadmin_config` | Additional uppercase pgAdmin settings, represented as native YAML values |
-| `pgadmin_selinux_python` | `/usr/bin/python3`; used for the SELinux tasks only, because the SELinux libraries are not available in a virtual environment that runs Ansible |
+| `pgadmin_selinux_python` | `/usr/bin/python3`; the system Python, used for the SELinux tasks and for tasks that run as the web server user: a virtual environment that runs Ansible has no SELinux libraries, and the web server user can't run it when it is in a private home directory |
 | `pgadmin_database_ports` | `[]`; database ports other than 5432, e.g. `[15433]`. On package installs the role labels them `postgresql_port_t`, so SELinux lets pgAdmin connect to them |
 | `pgadmin_python_executable` | `/usr/bin/python3`; used to create the pip virtual environment |
 | `pgadmin_virtualenv` | `/opt/pgadmin/venv`; root-owned application installation |

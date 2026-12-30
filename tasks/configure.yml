@@ -52,6 +52,9 @@
 - name: Initialize or upgrade the pgAdmin configuration database
   become: true
   become_user: "{{ pgadmin_webserver_user }}"
+  vars:
+    # The web server user can't run a Python in a private home directory, e.g. a virtual environment that runs Ansible
+    ansible_python_interpreter: "{{ pgadmin_selinux_python }}"
   ansible.builtin.command:
     argv:
       - "{{ _pgadmin_python }}"

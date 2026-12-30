@@ -51,7 +51,8 @@ pgadmin_gunicorn_threads: 25
 pgadmin_gunicorn_timeout: 300
 
 pgadmin_selinux_packages: "{{ _pgadmin_platform.selinux_packages }}"
-# The Python the SELinux packages install their libraries for. Ansible itself can use another one on the host.
+# The system Python, for the SELinux tasks (the SELinux packages install their libraries for it) and the tasks that run as
+# the web server user. Ansible itself can use another one on the host, e.g. in a virtual environment.
 pgadmin_selinux_python: /usr/bin/python3
 # Database ports to label as PostgreSQL ports, so SELinux lets Apache connect to them (package installs only).
 # 5432 already has the label.
