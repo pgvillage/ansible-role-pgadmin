@@ -11,6 +11,16 @@
     persistent: true
   when: pgadmin_install_method == 'package'
 
+- name: Label the database ports as PostgreSQL ports
+  community.general.seport:
+    ports: "{{ pgadmin_database_ports }}"
+    proto: tcp
+    setype: postgresql_port_t
+    state: present
+  when:
+    - pgadmin_install_method == 'package'
+    - pgadmin_database_ports | length > 0
+
 - name: Label the Gunicorn backend port for Apache proxy connections
   community.general.seport:
     ports: "{{ pgadmin_gunicorn_port }}"

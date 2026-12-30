@@ -79,6 +79,7 @@ is a pgAdmin web login, separate from PostgreSQL users and Linux accounts.
 | `pgadmin_data_dir`, `pgadmin_log_dir` | `/var/lib/pgadmin`, `/var/log/pgadmin` |
 | `pgadmin_config` | Additional uppercase pgAdmin settings, represented as native YAML values |
 | `pgadmin_selinux_python` | `/usr/bin/python3`; used for the SELinux tasks only, because the SELinux libraries are not available in a virtual environment that runs Ansible |
+| `pgadmin_database_ports` | `[]`; database ports other than 5432, e.g. `[15433]`. On package installs the role labels them `postgresql_port_t`, so SELinux lets pgAdmin connect to them |
 | `pgadmin_python_executable` | `/usr/bin/python3`; used to create the pip virtual environment |
 | `pgadmin_virtualenv` | `/opt/pgadmin/venv`; root-owned application installation |
 | `pgadmin_pip_version` | `9.18`; explicitly change to upgrade the Python application. Not `9.19`: its wheel lacks the frontend bundles (upstream #10712) |
@@ -129,8 +130,10 @@ the installation method:
 - **Package:** pgAdmin runs inside Apache, confined as `httpd_t`. The role enables
   `httpd_can_network_connect_db`, and `httpd_tmp_exec` because pgAdmin does not start
   without it. Both apply to every application in Apache on the host, so prefer a host
-  without other web applications. Label nonstandard PostgreSQL/router ports in the
-  host's SELinux policy. SSH tunnels or other endpoints may need additional policy.
+  without other web applications. `httpd_can_network_connect_db` only covers port 5432:
+  list other PostgreSQL/router ports in `pgadmin_database_ports`. This replaces any
+  existing SELinux type for those ports, and removing a port from the list does not
+  remove its label. SSH tunnels or other endpoints may need additional policy.
 - **pip:** Gunicorn runs as `unconfined_service_t`, so SELinux confines only Apache.
   File permissions and the systemd hardening in `pgadmin.service` isolate pgAdmin.
   The role labels the Gunicorn TCP port `http_port_t` and enables
