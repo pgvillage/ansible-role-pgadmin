@@ -13,8 +13,12 @@
         that:
           - ansible_facts.services[item].state == 'running'
           - ansible_facts.services[item].status == 'enabled'
-      loop: >-
-        {{ ['apache2.service', 'pgadmin.service'] if ansible_facts.os_family == 'Suse' else ['httpd.service'] }}
+      loop: "{{ services[ansible_facts.os_family] }}"
+      vars:
+        services:
+          Suse: [apache2.service, pgadmin.service]
+          RedHat: [httpd.service]
+          Debian: [apache2.service]
 
     - name: Request the login page and validate the certificate
       ansible.builtin.uri:

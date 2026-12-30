@@ -21,6 +21,29 @@
         repo_gpgcheck: true
       when: ansible_facts.os_family == 'RedHat'
 
+    - name: Install the packages for the repository and the test certificate on Ubuntu
+      ansible.builtin.apt:
+        name:
+          - python3-debian
+          - openssl
+        update_cache: true
+      when: ansible_facts.distribution == 'Ubuntu'
+
+    - name: Add the pgAdmin repository on Ubuntu
+      ansible.builtin.deb822_repository:
+        name: pgadmin4
+        types: deb
+        uris: "https://ftp.postgresql.org/pub/pgadmin/pgadmin4/apt/{{ ansible_facts.distribution_release }}"
+        suites: pgadmin4
+        components: main
+        signed_by: https://www.pgadmin.org/static/packages_pgadmin_org.pub
+      when: ansible_facts.distribution == 'Ubuntu'
+
+    - name: Update the package lists on Ubuntu
+      ansible.builtin.apt:
+        update_cache: true
+      when: ansible_facts.distribution == 'Ubuntu'
+
     - name: Install openssl for the test certificate on Rocky Linux
       ansible.builtin.package:
         name: openssl
