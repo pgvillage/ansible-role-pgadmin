@@ -1,0 +1,27 @@
+---
+name: Publish to Galaxy
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions: {}
+
+jobs:
+  galaxy:
+    name: Import the role
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install Ansible
+        run: pip install ansible-core
+      # No checkout: Galaxy fetches the role from GitHub itself. The step fails when Galaxy rejects the role.
+      - name: Import the role in Ansible Galaxy
+        run: ansible-galaxy role import --api-key "$GALAXY_TOKEN" "$OWNER" "$REPO"
+        env:
+          GALAXY_TOKEN: ${{ secrets.GALAXY_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
