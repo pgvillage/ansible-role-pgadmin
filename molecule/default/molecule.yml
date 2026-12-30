@@ -1,7 +1,7 @@
 ---
 # Tests the role with TLS in systemd containers: on openSUSE Leap 16.0 (pip install, Gunicorn behind Apache), built from
-# Dockerfile.leap16, and on Rocky Linux 9 and 10 (package install, mod_wsgi). SELinux isn't active in containers: test
-# that on a VM.
+# Dockerfile.leap16, and on Rocky Linux 9 and 10 and Ubuntu 24.04 (package install, mod_wsgi). SELinux isn't active in
+# containers: test that on a VM.
 dependency:
   name: galaxy
   options:
@@ -27,6 +27,11 @@ platforms:
     image: docker.io/geerlingguy/docker-rockylinux10-ansible:latest
     pre_build_image: true
     command: /usr/sbin/init
+    systemd: always
+  - name: pgadmin-ubuntu2404
+    image: docker.io/geerlingguy/docker-ubuntu2404-ansible:latest
+    pre_build_image: true
+    command: /lib/systemd/systemd
     systemd: always
 provisioner:
   name: ansible

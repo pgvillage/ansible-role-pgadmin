@@ -190,8 +190,8 @@ ansible-lint --offline .
 ```
 
 These do not install packages or start services. Molecule deploys the role with
-TLS on openSUSE Leap 16.0 and Rocky Linux 9 and 10 in systemd containers (Podman),
-and checks idempotency, the services and the login page:
+TLS on openSUSE Leap 16.0, Rocky Linux 9 and 10 and Ubuntu 24.04 in systemd
+containers (Podman), and checks idempotency, the services and the login page:
 
 ```console
 pip install ansible-core molecule "molecule-plugins[podman]"
