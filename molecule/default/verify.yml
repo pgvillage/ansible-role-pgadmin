@@ -8,14 +8,13 @@
     - name: Collect the services
       ansible.builtin.service_facts:
 
-    - name: Check that Apache and Gunicorn run and start at boot
+    - name: Check that the services run and start at boot
       ansible.builtin.assert:
         that:
           - ansible_facts.services[item].state == 'running'
           - ansible_facts.services[item].status == 'enabled'
-      loop:
-        - apache2.service
-        - pgadmin.service
+      loop: >-
+        {{ ['apache2.service', 'pgadmin.service'] if ansible_facts.os_family == 'Suse' else ['httpd.service'] }}
 
     - name: Request the login page and validate the certificate
       ansible.builtin.uri:
@@ -33,12 +32,14 @@
         argv: [ss, -Hltn, "sport = :5050"]
       register: gunicorn_listeners
       changed_when: false
+      when: ansible_facts.os_family == 'Suse'
 
     - name: Check that Gunicorn only listens on the loopback address
       ansible.builtin.assert:
         that:
           - gunicorn_listeners.stdout_lines | length == 1
           - "'127.0.0.1:5050' in gunicorn_listeners.stdout"
+      when: ansible_facts.os_family == 'Suse'
 
     - name: Read the permissions of the files with secrets
       ansible.builtin.stat:

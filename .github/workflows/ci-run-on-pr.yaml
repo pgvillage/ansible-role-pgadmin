@@ -80,7 +80,7 @@ jobs:
             echo "::group::$c"
             sudo podman exec "$c" systemctl --failed --no-pager || true
             sudo podman exec "$c" journalctl --no-pager -p err -n 100 || true
-            sudo podman exec "$c" journalctl --no-pager -u pgadmin -u apache2 -n 100 || true
+            sudo podman exec "$c" journalctl --no-pager -u pgadmin -u apache2 -u httpd -n 100 || true
             echo "::endgroup::"
           done
 
